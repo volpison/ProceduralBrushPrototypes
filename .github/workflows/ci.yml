@@ -1,5 +1,5 @@
 # Runs on every push to main and every pull request.
-# The docs check is language-neutral. Add the project's own jobs below (see docs/technical/testing.md).
+# The docs job is language-neutral; the python job tests the brush engine (see docs/technical/testing.md).
 name: CI
 
 on:
@@ -26,10 +26,23 @@ jobs:
       - name: Source file headers
         run: node scripts/check-headers.mjs
 
-  # Add the project's tests here. Test on the platform users really have:
-  #
-  # test:
-  #   runs-on: windows-latest   # or ubuntu-latest / macos-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - ... install, test, build
+  # The brush engine needs NumPy but no Qt, so its tests run without a display.
+  # Windows is the platform users really have; 3.9 is the oldest version the README promises.
+  python:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install NumPy
+        run: pip install numpy
+
+      - name: Unit tests of the brush engine
+        working-directory: ProceduralBrushPrototype_Python
+        run: python -m unittest discover -s tests

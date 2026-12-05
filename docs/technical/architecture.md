@@ -19,6 +19,7 @@ How the code is organised, for a developer who is new to it. The rules are in [t
 | Folder | What it holds |
 |---|---|
 | `ProceduralBrushPrototype_Python/` | The Python version of the app: the three modules above, `requirements.txt` and `Run.bat`. A port to another language gets a sibling folder. |
+| `ProceduralBrushPrototype_Python/tests/` | Unit tests of the engine, mirroring its modules. |
 | `docs/` | The user guide (`user-guide/`) and these technical pages (`technical/`). |
 | `scripts/` | Checks that run in CI: docs links and index, source file headers, version consistency. They are Node scripts copied from the project template. |
 

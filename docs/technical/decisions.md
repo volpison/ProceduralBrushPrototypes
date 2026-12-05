@@ -43,3 +43,9 @@ Left out: reading version 1 files (they need pickle). The loader refuses them an
 Decided: this project follows the guidelines, but as a prototype: the template's release workflow, issue forms and recipe folders are not copied. The roadmap lists what remains (tests, the engine split, a versioned stroke file).
 Why: the recipe for Python tools says small experiments do not need all of it, and an empty release workflow only adds noise before the first release.
 Left out: `release.yml` (add it with the first version in `version-files.json`) and issue forms.
+
+## Tests use unittest and check numbers, not pictures (2026-12)
+
+Decided: engine tests use the standard library `unittest`, build small sheets and check measured values (centre of mass, lag in pixels, number of coverage levels). They do not compare whole images.
+Why: nothing has to be installed but NumPy, and a pixel-exact comparison breaks on another NumPy or processor without meaning anything is wrong.
+Left out: a test of the window; it needs a display (see [Tests](testing.md)).

@@ -18,7 +18,7 @@ Read [CONVENTIONS.md](CONVENTIONS.md) first; it is short. The rules that matter 
 A Python and PyQt6 study tool for a procedural brush ([README](README.md), [roadmap](ROADMAP.md), [architecture](docs/technical/architecture.md)).
 
 - **Folders:** the Python app is in `ProceduralBrushPrototype_Python/`; docs in `docs/`; CI checks in `scripts/` (copied from the template, MIT, listed as exempt in `license-headers.json`).
-- **Commands** (see [Tests](docs/technical/testing.md)): from the repository root, `node --test "scripts/*.test.mjs"`, `node scripts/check-docs.mjs`, `node scripts/check-headers.mjs`. From `ProceduralBrushPrototype_Python/`, `python -m unittest discover -s tests` once the tests exist, and `python main.py` to run the app.
+- **Commands** (see [Tests](docs/technical/testing.md)): from the repository root, `node --test "scripts/*.test.mjs"`, `node scripts/check-docs.mjs`, `node scripts/check-headers.mjs`. From `ProceduralBrushPrototype_Python/`, `python -m unittest discover -s tests` (needs NumPy only) and `python main.py` to run the app.
 - **The engine stays free of Qt.** `brush_engine.py` imports NumPy only. Anything that needs a window goes in `canvas.py` or `main.py`.
 - **Pixel centres are at i + 0.5.** A dab at (x, y) is centred exactly there. Do not measure from the integer pixel index and do not round dab positions (the optional snap mode is the only exception).
 - **The window cannot be run in CI or in the cloud.** Say so in the pull request when a change touches `canvas.py` or `main.py`, and say what a person should try.
