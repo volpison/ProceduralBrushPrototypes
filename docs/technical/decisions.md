@@ -49,3 +49,10 @@ Left out: `release.yml` (add it with the first version in `version-files.json`) 
 Decided: engine tests use the standard library `unittest`, build small sheets and check measured values (centre of mass, lag in pixels, number of coverage levels). They do not compare whole images.
 Why: nothing has to be installed but NumPy, and a pixel-exact comparison breaks on another NumPy or processor without meaning anything is wrong.
 Left out: a test of the window; it needs a display (see [Tests](testing.md)).
+
+## The engine is split by responsibility; one module touches the disk (2026-12)
+
+Decided: spline maths, smoothing, the dab profile and the stroke files each have their own module. `stroke_io.py` is the only code that reads or writes files; `BrushEngine` keeps its public methods (`export_stroke_csv`, `export_stroke_npz`, `load_stroke_npz`) and passes plain data across.
+Why: one reason to change per file, and pure logic apart from the disk. A new file format or a new smoothing mode now touches one module.
+How it was checked: the move changed no behaviour. 630 strokes (7 brushes × 15 settings × 6 paths, each with a second stroke on top) gave identical pixels, dab records, smoothed paths and dirty rectangles before and after, and the CSV bytes, the NPZ arrays and the loader output were identical. The unit tests were not changed.
+Left out: splitting `canvas.py` (see [Architecture](architecture.md)).

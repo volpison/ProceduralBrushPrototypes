@@ -53,38 +53,13 @@ import time
 
 import numpy as np
 
+import stroke_io
+from dab_profile import radial_alpha
+from spline import centripetal_catmull_rom
+from stabilizer import LOWPASS_MAX_S, STRING_MAX_PX, Stabilizer  # noqa: F401  (re-exported)
+from stroke_io import NPZ_SCHEMA_VERSION  # noqa: F401  (re-exported)
+
 Rect = tuple[int, int, int, int]  # x0, y0, x1, y1 (document pixels, x1/y1 exclusive)
-
-STRING_MAX_PX = 80.0     # rope length at 100 % strength (document px)
-LOWPASS_MAX_S = 0.15     # time constant at 100 % strength (seconds)
-NPZ_SCHEMA_VERSION = 2
-
-
-def centripetal_catmull_rom(p0, p1, p2, p3, n, alpha=0.5):
-    """Sample the p1->p2 span of a centripetal Catmull-Rom spline.
-
-    Returns (points[n, 2], u[n]) with u running 0..1 along the span.
-    Centripetal parameterisation (alpha=0.5) avoids the overshoot, loops and
-    cusps that the uniform version produces when mouse samples are unevenly
-    spaced (fast flick followed by a slow move).
-    """
-
-    def knot(t, a, b):
-        return t + max(math.hypot(b[0] - a[0], b[1] - a[1]), 1e-4) ** alpha
-
-    t0 = 0.0
-    t1 = knot(t0, p0, p1)
-    t2 = knot(t1, p1, p2)
-    t3 = knot(t2, p2, p3)
-
-    t = np.linspace(t1, t2, n)[:, None]
-    a1 = ((t1 - t) * p0 + (t - t0) * p1) / (t1 - t0)
-    a2 = ((t2 - t) * p1 + (t - t1) * p2) / (t2 - t1)
-    a3 = ((t3 - t) * p2 + (t - t2) * p3) / (t3 - t2)
-    b1 = ((t2 - t) * a1 + (t - t0) * a2) / (t2 - t0)
-    b2 = ((t3 - t) * a2 + (t - t1) * a3) / (t3 - t1)
-    c = ((t2 - t) * b1 + (t - t1) * b2) / (t2 - t1)
-    return c, (t[:, 0] - t1) / (t2 - t1)
 
 
 class BrushEngine:
@@ -153,9 +128,7 @@ class BrushEngine:
         self._raw_pts: list[tuple[float, float, float, float, float, float]] = []
         self._t0 = 0.0            # stroke start (seconds, same clock as event times)
         self._last_t = 0.0        # seconds since stroke start of the newest input
-        self._stab_x = 0.0
-        self._stab_y = 0.0
-        self._stab_t = 0.0        # time of the previous stabilizer update (s)
+        self._stabilizer = Stabilizer()
 
     # ------------------------------------------------------------------
     @property
@@ -174,28 +147,6 @@ class BrushEngine:
         self.last_stabilized_pts = []
         self.last_dab_centres = []
         self._mark(0, 0, self.width, self.height)
-
-    def _stabilize(self, x: float, y: float, ts: float) -> tuple[float, float]:
-        """Move the drawing tip toward the pointer (x, y) at time `ts` (seconds
-        since stroke start) and return the tip. Strength 0 = identity."""
-        s = min(max(self.stabilizer, 0.0), 1.0)
-        if s <= 1e-6:
-            self._stab_x, self._stab_y = x, y
-        elif self.stabilizer_mode == "lowpass":
-            dt = max(ts - self._stab_t, 0.0)
-            follow = 1.0 - math.exp(-dt / (s * LOWPASS_MAX_S))
-            self._stab_x += (x - self._stab_x) * follow
-            self._stab_y += (y - self._stab_y) * follow
-        else:  # "string"
-            rope = s * STRING_MAX_PX
-            dx, dy = x - self._stab_x, y - self._stab_y
-            d = math.hypot(dx, dy)
-            if d > rope:
-                k = (d - rope) / d          # pull the tip until the rope is taut
-                self._stab_x += dx * k
-                self._stab_y += dy * k
-        self._stab_t = ts
-        return self._stab_x, self._stab_y
 
     def take_dirty(self) -> Rect | None:
         d, self._dirty = self._dirty, None
@@ -218,8 +169,7 @@ class BrushEngine:
         self._last_t = 0.0
         self._base = self.buffer.copy()
         self._cov = np.zeros((self.height, self.width), dtype=np.float32)
-        self._stab_x, self._stab_y = x, y
-        self._stab_t = 0.0
+        self._stabilizer.reset(x, y)
         raw = (x, y, pressure, tilt_x, tilt_y, 0.0)
         self._raw_pts = [raw]
         self._pts = [raw]   # first point is never lagged
@@ -243,7 +193,7 @@ class BrushEngine:
         ts = max(now - self._t0, self._last_t)
         self._last_t = ts
         self._raw_pts.append((x, y, pressure, tilt_x, tilt_y, ts))
-        sx, sy = self._stabilize(x, y, ts)
+        sx, sy = self._stabilizer.step(x, y, ts, self.stabilizer, self.stabilizer_mode)
         if self.stabilizer > 1e-6:
             px, py = self._pts[-1][0], self._pts[-1][1]
             if math.hypot(sx - px, sy - py) < 1e-9:
@@ -379,18 +329,8 @@ class BrushEngine:
         dy = (np.arange(y0, y1) + 0.5 - cy).astype(np.float32)[:, None]
         dist = np.sqrt(dx * dx + dy * dy)
 
-        # Radial profile. The transition band is never narrower than 1 px, so
-        # hard brushes (and nearly-hard ones) are always anti-aliased and move
-        # smoothly instead of popping between pixels.
-        h = min(max(self.hardness, 0.0), 1.0)
-        inner, outer = r * h, r
-        if outer - inner <= 1.0:
-            mid = 0.5 * (inner + outer)
-            outer = mid + 0.5
-            alpha = np.clip(outer - dist, 0.0, 1.0)          # exact 1-px linear ramp
-        else:
-            t = np.clip((dist - inner) / (outer - inner), 0.0, 1.0)
-            alpha = 1.0 - t * t * (3.0 - 2.0 * t)            # smoothstep falloff
+        # Radial profile (see dab_profile.py), then Flow and pressure.
+        alpha = radial_alpha(dist, r, self.hardness)
         alpha *= dab_alpha
         rec[5] = float(alpha.max())
 
@@ -418,60 +358,30 @@ class BrushEngine:
         self._mark(x0, y0, x1, y1)
 
     def export_stroke_csv(self, path: str) -> bool:
-        """Write last stroke input samples and dab records to CSV.
+        """Write last stroke input samples, smoothed path and dab records to CSV.
 
-        Columns: kind (input|dab), index, t_ms (since stroke start), x, y,
-        pressure, tilt_x_deg / tilt_y_deg (inputs only), diameter, dab_alpha,
-        peak_alpha (dabs only), then the brush settings repeated on every row.
+        Returns False (and writes nothing) when there is no stroke yet.
+        The columns are described in docs/technical/file-format.md.
         """
-        import csv
         if not self.last_input_pts and not self.last_dab_centres:
             return False
-        with open(path, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow([
-                "kind", "index", "t_ms", "x", "y", "pressure",
-                "tilt_x_deg", "tilt_y_deg", "diameter", "dab_alpha", "peak_alpha",
-                "brush_size", "hardness", "spacing", "flow", "opacity", "accum_mode",
-                "pressure_size", "pressure_opacity", "snap_tiny_hard", "stabilizer",
-                "stabilizer_mode", "stabilizer_catch_up",
-            ])
-            meta = [self.size, self.hardness, self.spacing, self.flow,
-                    self.opacity, self.accum_mode,
-                    int(self.pressure_size), int(self.pressure_opacity),
-                    int(self.snap_tiny_hard), self.stabilizer,
-                    self.stabilizer_mode, int(self.stabilizer_catch_up)]
-            for i, (x, y, pr, tx, ty, ts) in enumerate(self.last_input_pts):
-                w.writerow(["input", i, f"{ts * 1000.0:.3f}", x, y, pr, tx, ty,
-                            "", "", "", *meta])
-            for i, (x, y, pr, tx, ty, ts) in enumerate(self.last_stabilized_pts):
-                w.writerow(["stabilized", i, f"{ts * 1000.0:.3f}", x, y, pr, tx, ty,
-                            "", "", "", *meta])
-            for i, (x, y, pr, diam, da, pa, ts) in enumerate(self.last_dab_centres):
-                w.writerow(["dab", i, f"{ts * 1000.0:.3f}", x, y, pr, "", "",
-                            f"{diam:.4f}", f"{da:.5f}", f"{pa:.5f}", *meta])
+        meta = [self.size, self.hardness, self.spacing, self.flow,
+                self.opacity, self.accum_mode,
+                int(self.pressure_size), int(self.pressure_opacity),
+                int(self.snap_tiny_hard), self.stabilizer,
+                self.stabilizer_mode, int(self.stabilizer_catch_up)]
+        stroke_io.write_csv(path, self.last_input_pts, self.last_stabilized_pts,
+                            self.last_dab_centres, meta)
         return True
 
     def export_stroke_npz(self, path: str) -> bool:
         """Write last stroke as a compressed NPZ that loads WITHOUT pickle.
 
-        Arrays (float64, so a replay reproduces the dabs exactly):
-          inputs      (N, 6)  - x, y, pressure, tilt_x, tilt_y, t_s   (raw pointer)
-          stabilized  (M, 6)  - same layout (what spacing/dabs followed)
-          dabs        (K, 7)  - x, y, pressure, diameter, dab_alpha, peak_alpha, t_s
-          schema      ()      - int, NPZ_SCHEMA_VERSION
-          settings    ()      - JSON text (plain unicode string, not an object array)
-
+        Returns False (and writes nothing) when there is no stroke yet.
         Read it back with BrushEngine.load_stroke_npz(path).
         """
         if not self.last_input_pts and not self.last_dab_centres:
             return False
-
-        def to_f64(rows, ncols):
-            if not rows:
-                return np.zeros((0, ncols), dtype=np.float64)
-            return np.asarray(rows, dtype=np.float64)
-
         settings = {
             "brush_size": float(self.size),
             "hardness": float(self.hardness),
@@ -489,15 +399,8 @@ class BrushEngine:
             "min_step": float(self.min_step),
             "color": [int(c) for c in self.color],
         }
-        import json
-        np.savez_compressed(
-            path,
-            inputs=to_f64(self.last_input_pts, 6),
-            stabilized=to_f64(self.last_stabilized_pts, 6),
-            dabs=to_f64(self.last_dab_centres, 7),
-            schema=np.int64(NPZ_SCHEMA_VERSION),
-            settings=np.array(json.dumps(settings)),     # 0-d unicode, no pickle
-        )
+        stroke_io.write_npz(path, self.last_input_pts, self.last_stabilized_pts,
+                            self.last_dab_centres, settings)
         return True
 
     @staticmethod
@@ -507,16 +410,4 @@ class BrushEngine:
         Returns {"inputs", "stabilized", "dabs": ndarrays, "settings": dict,
         "schema": int}.
         """
-        import json
-        with np.load(path, allow_pickle=False) as z:
-            if "schema" not in z.files:
-                raise ValueError(
-                    "Old-format stroke file (no schema field; its settings were "
-                    "stored as a pickled object array). Re-export it with this version.")
-            return {
-                "schema": int(z["schema"]),
-                "inputs": z["inputs"],
-                "stabilized": z["stabilized"],
-                "dabs": z["dabs"],
-                "settings": json.loads(str(z["settings"])),
-            }
+        return stroke_io.read_npz(path)
