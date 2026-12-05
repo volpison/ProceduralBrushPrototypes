@@ -67,6 +67,15 @@ class StrokeFiles(unittest.TestCase):
         with np.load(self.path("s.npz"), allow_pickle=False) as archive:
             self.assertEqual(json.loads(str(archive["settings"]))["hardness"], 0.72)
 
+    def test_a_new_file_says_what_it_is_and_which_version_may_open_it(self):
+        self.engine.export_stroke_npz(self.path("s.npz"))
+        with np.load(self.path("s.npz"), allow_pickle=False) as archive:
+            header = json.loads(str(archive["header"]))
+        self.assertEqual(header["file_type"], "procedural-brush-stroke")
+        self.assertEqual(header["schema_version"], 3)
+        self.assertEqual(header["min_reader_version"], "0.1.0")
+        self.assertEqual(BrushEngine.load_stroke_npz(self.path("s.npz"))["schema"], 3)
+
     def test_an_old_file_without_a_schema_is_refused_in_plain_words(self):
         np.savez_compressed(self.path("old.npz"), inputs=np.zeros((1, 6)),
                             settings=np.asarray(["{}"], dtype=object))

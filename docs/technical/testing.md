@@ -24,9 +24,10 @@ python -m unittest discover -s tests       # unit tests of the brush engine (sta
 | Tests | What they check |
 |---|---|
 | `tests/test_brush_engine.py` | Dab placement (the centre of mass of a dab is where it was asked, to 0.01 pixel), spacing, the 1 px hard brush keeping partial coverage, Flow, Opacity and accumulation, pressure to size and to opacity separately, smoothing (lag independent of the device rate, catch-up) and the stroke records |
-| `tests/test_stroke_files.py` | The CSV rows and columns, an exact NPZ round trip, loading without pickle, refusing an old file in plain words |
+| `tests/test_stroke_files.py` | The CSV rows and columns, an exact NPZ round trip, loading without pickle, the header of a new file |
+| `tests/test_stroke_migrations.py` | A version 2 file (built by hand) opens and migrates; version 1, foreign, damaged and too-new files are refused in plain words and left unchanged; what a newer version added is kept when a stroke is written back; every migration step moves the version up by exactly one |
 
-The tests use the standard library `unittest`, so nothing but NumPy has to be installed. They were checked by breaking the engine on purpose (distance from the integer pixel index, snapping on by default, smoothing per event, no catch-up): each break fails at least one test.
+The tests use the standard library `unittest`, so nothing but NumPy has to be installed. They were checked by breaking the engine on purpose (distance from the integer pixel index, snapping on by default, smoothing per event, no catch-up): each break fails at least one test. The file-format tests were checked the same way (a step that forgets the version, a reader that ignores `min_reader_version` or `file_type`, a writer that drops unknown arrays or lets a newer file look older).
 
 The window (`canvas.py`, `main.py`) is checked by hand. It needs a display, so CI does not run it. By hand, before a release: start the app, paint a hard and a soft stroke, zoom to 1600 %, switch on the grid and the debug paths, press **CSV** and **BIN**, and check that both files are written. The window part (PyQt6) needs a display, so CI does not run it.
 

@@ -15,7 +15,7 @@ A study tool for the rendering core of a procedural brush: placing dabs at fract
 
 ## Now
 
-- Adopt the house guidelines: docs ✅, tests ✅, a clear structure (splitting the engine) and a versioned stroke file ([decision log](docs/technical/decisions.md)).
+- Adopt the house guidelines: docs ✅, tests ✅, a clear structure for the engine ✅ (the window code is still one big file), a versioned stroke file ✅ ([decision log](docs/technical/decisions.md)).
 
 ## Next
 

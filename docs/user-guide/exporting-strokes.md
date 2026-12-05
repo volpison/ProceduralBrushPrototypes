@@ -6,7 +6,7 @@ The app can save the **last stroke** you painted, so you can study it in a sprea
 
 1. Paint a stroke.
 2. Press **CSV** for a table you can open in a spreadsheet, or **BIN** for a compact file made for programs (NPZ).
-3. Choose a folder and a name, and press Save. The status bar at the bottom shows "Saved" and the path.
+3. Choose a folder and a name, and press Save. For a few seconds the status bar at the bottom shows "Saved" and the path.
 
 If you press the button before painting anything, the status bar says "No stroke data to export — draw first".
 
@@ -28,3 +28,4 @@ The full description of both formats is in [File format](../technical/file-forma
 
 - Exported files are ignored by Git on purpose (`*.csv` and `*.npz`), so they do not end up in the repository.
 - Use CSV to look at numbers by eye, and BIN when a program reads the stroke: it is smaller and keeps full precision.
+- A BIN file records which version of the program made it. If you open one made by a newer program than yours, you get a message that says which version you need; the file is never changed. A very old BIN file (from before the file format was versioned) must be exported again.

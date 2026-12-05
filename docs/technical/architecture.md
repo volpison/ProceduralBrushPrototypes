@@ -15,9 +15,11 @@ How the code is organised, for a developer who is new to it. The rules are in [t
   stabilizer.py    smoothing: pulled string and low-pass      pure, tiny state
   dab_profile.py   the radial alpha profile of one dab        pure maths
   stroke_io.py     CSV and NPZ files                          the one door to the disk
+  stroke_migrations.py  older stroke files → the current layout   pure
+  app_version.py   the program's version number               one line
 ```
 
-The five engine modules import NumPy and the standard library, and nothing from Qt. They can be run and tested without a screen. `canvas.py` and `main.py` need PyQt6.
+The engine modules import NumPy and the standard library, and nothing from Qt. They can be run and tested without a screen. `canvas.py` and `main.py` need PyQt6.
 
 ## Folders
 

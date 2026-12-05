@@ -56,3 +56,10 @@ Decided: spline maths, smoothing, the dab profile and the stroke files each have
 Why: one reason to change per file, and pure logic apart from the disk. A new file format or a new smoothing mode now touches one module.
 How it was checked: the move changed no behaviour. 630 strokes (7 brushes × 15 settings × 6 paths, each with a second stroke on top) gave identical pixels, dab records, smoothed paths and dirty rectangles before and after, and the CSV bytes, the NPZ arrays and the loader output were identical. The unit tests were not changed.
 Left out: splitting `canvas.py` (see [Architecture](architecture.md)).
+
+## The stroke file is versioned and refuses what it cannot read (2026-12)
+
+Decided: the NPZ stroke file carries a `header` with `file_type`, `schema_version` (3) and `min_reader_version`. Older files are migrated in memory one step at a time; newer files that only added things open and keep what this version does not know; files that need a newer program, other kinds of file and damaged files are refused with a plain message. The CSV stays export-only, with no promise about reading it back.
+Why: a file saved today should open next year, and a file from a newer program must never be damaged by an older one. The first two prototype builds already wrote two different layouts, so the promise starts now.
+Also decided: the program has a version number (`0.1.0`, in `app_version.py`, kept equal by `scripts/version.mjs`), because `min_reader_version` needs something to compare with. There is no release workflow yet.
+Left out: reading version 1 files (they need pickle, which can run code from the file); a "Load stroke" button (the loader is for programs and for the replay feature on the roadmap); a backup before saving, because the program never changes a stroke file it has opened and only writes a file you chose in the save dialog.
