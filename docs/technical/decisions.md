@@ -1,0 +1,45 @@
+# Decision log
+
+One short paragraph per decision, newest last: what was decided, why, and what was left out. Generic decisions (docs in the repository, pull requests, pure moves apart, release by one command) come from the template and are written in [the conventions](../../CONVENTIONS.md); only this project's own decisions are here.
+
+## Python first, the engine free of the window (2026-10)
+
+Decided: the first version is written in Python with NumPy and PyQt6, and the brush engine does not import Qt.
+Why: Python can make almost any proof of concept, and its code can be translated to other languages such as Rust. An engine without a window can also be tested on its own.
+Left out: a GPU path and any other language for now (a Rust port is on the roadmap).
+
+## CC0 instead of MIT (2026-10)
+
+Decided: the project is dedicated to the public domain with CC0 1.0 (`LICENSE.txt`), not MIT. Each source file starts with `SPDX-License-Identifier: CC0-1.0`, and `license-headers.json` says so.
+Why: the project already carried a public-domain dedication in `LICENSE.txt` and in every file header, and a study tool whose ideas are meant to be reused and ported should not carry conditions.
+Left out: MIT, the template's default. The scripts copied from the template stay MIT (`scripts/LICENSE`) and are listed as exempt.
+
+## Pixel centres are at i + 0.5 (2026-10)
+
+Decided: document space is continuous, pixel i covers [i, i+1), and distances are measured from pixel centres to the dab centre.
+Why: measuring from the integer index shifted every dab half a pixel right and down of the cursor. With the centre convention a dab lands exactly under the pointer; in a test the dab's centre of mass was within 0.01 pixel of the requested position.
+Left out: snapping dabs to the pixel grid. Only an optional pencil mode does that (**Snap tiny hard (1 px)**), and it is off by default because it removes all partial coverage.
+
+## A stroke is a coverage buffer, not repeated blending (2026-10)
+
+Decided: each dab adds to a per-stroke float coverage buffer, and the pixels are recomputed from a snapshot taken when the stroke began. Flow is per dab; Opacity is a ceiling for the whole stroke. Build-up and Max are the two ways overlaps combine.
+Why: blending each dab into 8-bit pixels loses precision on every pass and cannot make Opacity a true ceiling.
+Left out: compositing in linear light (listed under Later in the roadmap).
+
+## Smoothing does not depend on the device's event rate (2026-10)
+
+Decided: the stabilizer is a pulled string (up to 80 px) or a time-based low-pass (up to 150 ms) that uses the event timestamps. On release the tip catches up with the pointer unless that is switched off. The 80 px and 150 ms are chosen by feel, not measured from another program.
+Why: the first version moved a fixed fraction per event, so the same setting gave 91 px of lag at 60 Hz and 6 px at 1000 Hz, and strokes ended short of the pointer.
+Left out: smoothing of pressure.
+
+## NPZ files load without pickle (2026-10)
+
+Decided: the stroke file stores its settings as JSON text and `load_stroke_npz` never enables pickle.
+Why: loading a pickle can run code from the file.
+Left out: reading version 1 files (they need pickle). The loader refuses them and says to export again.
+
+## Adopt the house guidelines in proportion (2026-12)
+
+Decided: this project follows the guidelines, but as a prototype: the template's release workflow, issue forms and recipe folders are not copied. The roadmap lists what remains (tests, the engine split, a versioned stroke file).
+Why: the recipe for Python tools says small experiments do not need all of it, and an empty release workflow only adds noise before the first release.
+Left out: `release.yml` (add it with the first version in `version-files.json`) and issue forms.

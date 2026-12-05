@@ -1,6 +1,28 @@
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.suo
+
+# Logs and local files
+logs/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.pyc
 venv/
-.env
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Strokes exported from the app (the app writes them wherever you choose)
 *.npz
 *.csv

@@ -1,4 +1,4 @@
-# Project maintainer: Nick Volpison
+# SPDX-FileCopyrightText: 2026 Nick Volpison (aka Nelson Volpiano Neto) and contributors
 # SPDX-License-Identifier: CC0-1.0
 #
 # PUBLIC-DOMAIN DEDICATION

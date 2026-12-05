@@ -1,0 +1,11 @@
+{
+  "license": "CC0-1.0",
+  "exempt": [
+    "scripts/check-docs.mjs",
+    "scripts/check-docs.test.mjs",
+    "scripts/check-headers.mjs",
+    "scripts/check-headers.test.mjs",
+    "scripts/version.mjs",
+    "scripts/version.test.mjs"
+  ]
+}
