@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Nick Volpison (aka Nelson Volpiano Neto) and contributors
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: MIT
 
 """The CSV and NPZ files that hold the last stroke."""
 import csv

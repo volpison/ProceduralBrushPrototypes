@@ -4,7 +4,7 @@ Read [CONVENTIONS.md](CONVENTIONS.md) first; it is short. The rules that matter 
 
 - **Branch and pull request.** Never write to `main`. Work on a `claude/<topic>` branch, one topic per pull request. Describe what changed and why, add a **Check before merging** list, and say what could not be verified here.
 - **Docs move with code.** User-visible change → `docs/user-guide/`. Structure or data format change → `docs/technical/`. New page → add it to `docs/index.md`. Record decisions in `docs/technical/decisions.md`.
-- **New source files start with the SPDX copyright and licence lines** (this project uses CC0-1.0, not the template's MIT; CONVENTIONS §7). Third-party files keep their own notices.
+- **New source files start with the SPDX copyright and licence lines** (this project uses MIT license; CONVENTIONS §7). Third-party files keep their own notices.
 - **Before pushing:** run the project's tests, `node scripts/check-docs.mjs` and `node scripts/check-headers.mjs`; read your own diff.
 - **Pure moves and behaviour changes are separate pull requests.**
 - **Data formats are promises.** Version them, migrate, keep unknown fields, refuse newer files clearly (CONVENTIONS §3).

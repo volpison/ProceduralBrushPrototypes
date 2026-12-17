@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Nick Volpison (aka Nelson Volpiano Neto) and contributors
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: MIT
 
 """Reading and writing stroke files (CSV and NPZ): the engine's one door to the disk.
 

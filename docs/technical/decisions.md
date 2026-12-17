@@ -8,12 +8,6 @@ Decided: the first version is written in Python with NumPy and PyQt6, and the br
 Why: Python can make almost any proof of concept, and its code can be translated to other languages such as Rust. An engine without a window can also be tested on its own.
 Left out: a GPU path and any other language for now (a Rust port is on the roadmap).
 
-## CC0 instead of MIT (2026-10)
-
-Decided: the project is dedicated to the public domain with CC0 1.0 (`LICENSE.txt`), not MIT. Each source file starts with `SPDX-License-Identifier: CC0-1.0`, and `license-headers.json` says so.
-Why: the project already carried a public-domain dedication in `LICENSE.txt` and in every file header, and a study tool whose ideas are meant to be reused and ported should not carry conditions.
-Left out: MIT, the template's default. The scripts copied from the template stay MIT (`scripts/LICENSE`) and are listed as exempt.
-
 ## Pixel centres are at i + 0.5 (2026-10)
 
 Decided: document space is continuous, pixel i covers [i, i+1), and distances are measured from pixel centres to the dab centre.
@@ -63,3 +57,7 @@ Decided: the NPZ stroke file carries a `header` with `file_type`, `schema_versio
 Why: a file saved today should open next year, and a file from a newer program must never be damaged by an older one. The first two prototype builds already wrote two different layouts, so the promise starts now.
 Also decided: the program has a version number (`0.1.0`, in `app_version.py`, kept equal by `scripts/version.mjs`), because `min_reader_version` needs something to compare with. There is no release workflow yet.
 Left out: reading version 1 files (they need pickle, which can run code from the file); a "Load stroke" button (the loader is for programs and for the replay feature on the roadmap); a backup before saving, because the program never changes a stroke file it has opened and only writes a file you chose in the save dialog.
+
+## MIT instead of CC0 (2026-12)
+
+Relicensed from CC0-1.0 to MIT for consistency with other projects and clearer international handling.
