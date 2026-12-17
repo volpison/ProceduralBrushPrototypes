@@ -11,3 +11,4 @@ What changed for users, newest first. Format: [Keep a Changelog](https://keepach
 ### Changed
 - Strokes saved with **BIN** now say what they are and which program version can open them (stroke file format 3). Files saved by the earlier prototype still open. A file from a newer program that this one cannot read safely is refused with a message, and never changed.
 - `Run.bat` now stays open when the app stops with an error, so the message can be read.
+- Relicensed from CC0-1.0 to MIT for consistency with other projects and clearer international handling.

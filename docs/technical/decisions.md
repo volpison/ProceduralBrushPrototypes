@@ -8,11 +8,9 @@ Decided: the first version is written in Python with NumPy and PyQt6, and the br
 Why: Python can make almost any proof of concept, and its code can be translated to other languages such as Rust. An engine without a window can also be tested on its own.
 Left out: a GPU path and any other language for now (a Rust port is on the roadmap).
 
-## CC0 instead of MIT (2026-10)
+## MIT instead of CC0 (2026-12)
 
-Decided: the project is dedicated to the public domain with CC0 1.0 (`LICENSE.txt`), not MIT. Each source file starts with `SPDX-License-Identifier: CC0-1.0`, and `license-headers.json` says so.
-Why: the project already carried a public-domain dedication in `LICENSE.txt` and in every file header, and a study tool whose ideas are meant to be reused and ported should not carry conditions.
-Left out: MIT, the template's default. The scripts copied from the template stay MIT (`scripts/LICENSE`) and are listed as exempt.
+Relicensed from CC0-1.0 to MIT for consistency with other projects and clearer international handling.
 
 ## Pixel centres are at i + 0.5 (2026-10)
 

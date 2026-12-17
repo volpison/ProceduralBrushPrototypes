@@ -1,5 +1,5 @@
 {
-  "license": "CC0-1.0",
+  "license": "MIT",
   "exempt": [
     "scripts/check-docs.mjs",
     "scripts/check-docs.test.mjs",

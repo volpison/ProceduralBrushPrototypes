@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Nick Volpison (aka Nelson Volpiano Neto) and contributors
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: MIT
 
 """The radial alpha profile of one round dab (pure maths, no state)."""
 from __future__ import annotations

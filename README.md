@@ -37,4 +37,5 @@ On Windows you can double-click `ProceduralBrushPrototype_Python/Run.bat` instea
 
 ## Licence
 
-CC0 1.0: public domain to the extent the law allows. See [LICENSE.txt](LICENSE.txt). The code was written mostly with the help of an AI assistant.
+MIT. See [LICENSE](LICENSE).
+The code was written mostly with the help of an AI assistant.

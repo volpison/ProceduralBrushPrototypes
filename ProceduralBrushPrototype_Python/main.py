@@ -1,30 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Nick Volpison (aka Nelson Volpiano Neto) and contributors
-# SPDX-License-Identifier: CC0-1.0
-#
-# PUBLIC-DOMAIN DEDICATION
-# 
-# This project is dedicated to the public domain under CC0 1.0 Universal,
-# to the extent permitted by law:
-# https://creativecommons.org/publicdomain/zero/1.0/
-# 
-# The source code was generated primarily with the assistance of
-# artificial intelligence. Human contributions, where copyrightable,
-# are included in the dedication to the extent the relevant rights
-# can be waived.
-# 
-# Third-party components, dependencies, and other materials may remain
-# subject to their respective licenses and rights. See the relevant
-# notices for details.
-# 
-# WARRANTY DISCLAIMER
-# 
-# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
-# WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
-# OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
-# FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
-# DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
-# AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
-# OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+# SPDX-License-Identifier: MIT
 
 import sys
 
