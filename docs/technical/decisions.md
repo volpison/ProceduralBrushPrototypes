@@ -61,3 +61,9 @@ Left out: reading version 1 files (they need pickle, which can run code from the
 ## MIT instead of CC0 (2026-12)
 
 Relicensed from CC0-1.0 to MIT for consistency with other projects and clearer international handling.
+
+## The aim is a brush description other formats can translate into (2026-12)
+
+Decided: the long-term aim is a language-neutral description of a brush (the [brush description](brush-ir.md), a draft) that the engine reads, so that brushes from other painting programs can be translated into it later. The Python app stays the readable reference. A Rust version follows once both versions pass the same [test vectors](test-vectors.md). This decision changes documents only; no code changes yet.
+Why: the author wants, in the mid to long term, an engine that can translate brush types from other painting programs, and plans to move the engine from Python to Rust. One shared description and shared numeric test cases make both of those checkable. Different programs behave differently, so each translation is to carry a report of what was exact, approximate or dropped, not a promise of identical results.
+Left out: importers and tips from images (on the roadmap under Later, not scheduled); writing brush files for other programs; shipping other people's brush files or any code from other programs; a GPU path. Which formats may be read, and under what terms, is checked for each format when its importer is written, and is not decided here. The roadmap's "not a copy of any editor's brush" and "not a brush-tip designer" lines were reworded to match.
