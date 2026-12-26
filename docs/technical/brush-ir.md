@@ -7,7 +7,7 @@ The *brush description* (the "IR", for internal representation) is plain data th
 ## Rules
 
 - **Data only.** A description can be saved as JSON, compared and copied. All code stays in the engine.
-- **Versioned from the start.** It carries `file_type` (`procedural-brush`), `schema_version` and `min_reader_version`, and follows the same rules as [the stroke file](file-format.md): migrate one version at a time, keep fields it does not know and write them back, refuse a newer file with a plain message.
+- **Versioned from the start.** It carries `file_type` (`procedural-brush`), `schema_version` and `min_reader_version`, and follows the same rules as [the stroke file](file-format.md): migrate one version at a time, keep fields it does not know and write them back. A newer file that only added fields opens; a file whose `min_reader_version` is higher than the reader's version is refused with a plain message.
 - **Same units as the engine today.** Sizes in document pixels, strengths from 0 to 1, positions with pixel centres at i + 0.5 (see [Architecture](architecture.md)).
 - **Honest about gaps.** What a description cannot say is kept in `extras` (see below), not thrown away.
 
@@ -61,12 +61,12 @@ A curve is a list of `[input, multiplier]` points, joined by straight lines. Thi
 | Today (`BrushEngine`) | In the description |
 |---|---|
 | `size` | `size.base` |
-| `pressure_size`, `pressure_min_size` | `size.inputs`: `pressure` with a curve from `pressure_min_size` at 0 to 1 at 1 |
+| `pressure_size`, `pressure_min_size` | When `pressure_size` is on: `size.inputs` holds `pressure` with a curve from `pressure_min_size` at 0 to 1 at 1. When it is off, there is **no** pressure input (the engine then uses the base size at every pressure), and the stored `pressure_min_size` goes to `extras` so it is not lost. |
 | `hardness` | `tip.hardness` |
 | `spacing` | `spacing.fraction` (of the diameter) |
 | `min_step` | `spacing.min_step_px` |
 | `flow` | `flow.base` |
-| `pressure_opacity` | `flow.inputs`: `pressure` with a curve from 0 to 1. The engine computes the dab's strength as Flow × pressure. |
+| `pressure_opacity` | When on: `flow.inputs` holds `pressure` with a curve from 0 to 1 (the engine computes the dab's strength as Flow × pressure). When off, there is **no** pressure input and the strength is the base Flow at every pressure. |
 | `opacity` | `opacity.base`, the per-stroke ceiling; it has no inputs yet |
 | `accum_mode` | `accumulation` (`buildup` or `max`) |
 | `stabilizer`, `stabilizer_mode`, `stabilizer_catch_up` | `smoothing.strength`, `.mode`, `.catch_up` |
